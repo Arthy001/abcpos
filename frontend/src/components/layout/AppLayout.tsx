@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { Header } from "./Header";
 import { Sidebar } from "./Sidebar";
@@ -71,12 +71,19 @@ function getModuleFromPath(path: string): string | null {
 
 export const AppLayout: React.FC<AppLayoutProps> = ({ children }) => {
   const pathname = usePathname();
+  const router = useRouter();
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [isMobile, setIsMobile] = useState(false);
   const [isXSmall, setIsXSmall] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { toggleCustomizer, layoutMode, layoutWidth } = useThemeStore();
   const { user, isAdmin, hasModulePermission, fetchRolePermissions } = useAuthStore();
+
+  useEffect(() => {
+    if (mounted && !user) {
+      router.replace("/signin");
+    }
+  }, [mounted, user, router]);
 
   useEffect(() => {
     setMounted(true);
